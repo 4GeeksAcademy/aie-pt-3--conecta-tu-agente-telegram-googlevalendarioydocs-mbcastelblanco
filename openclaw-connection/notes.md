@@ -1,0 +1,4 @@
+### Decisiones de Diseño e Integración
+* **Canal y Permisos:** Se integró Telegram como interfaz principal del agente por su agilidad en pruebas de comandos, aplicando privilegios de ámbito estricto y acotado (scopes) en Google Drive y Google Calendar para minimizar la superficie de exposición.
+* **Gestión de Identidad y Autenticación:** Para resolver incidencias iniciales de bloqueo en la validación OAuth con Google Cloud, se ajustaron los URIs de redirección y se reconfiguraron los tokens de acceso mediante Composio.
+* **Validación del Flujo:** El sistema se validó ejecutando comandos de estado del gateway y comprobando la correcta persistencia de eventos y creación de documentos mediante peticiones en tiempo real.
