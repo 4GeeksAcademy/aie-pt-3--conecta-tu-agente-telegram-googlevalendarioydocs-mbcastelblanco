@@ -74,7 +74,45 @@ Este documento define la arquitectura y el diseno tecnico de las habilidades per
 
 ---
 
-## Skill 4: Resumen Diario de GitHub (`github-daily-briefing`)
+## Skill 4: Obtener Resumen de Progreso (`student-progress-summary`)
+
+1. **Que hace esta skill?**
+   Calcula una vision general del avance del estudiante en su curso usando datos de la API de 4Geeks: porcentaje completado, proyectos entregados vs totales y proyectos calificados vs totales.
+
+2. **Que input necesita el agente?**
+   * **Input del usuario:** Comando como "dame mi resumen de progreso" o "cuanto llevo del curso".
+   * **Contexto del agente (Archivos de configuracion):**
+     * `TOOLS.md` para respetar el uso de integraciones externas definidas.
+     * Token de estudiante solo en memoria de sesion (sin persistencia).
+
+3. **Como calcula el progreso?**
+   * **Total de trabajo:** cantidad total de items devueltos por la fuente de proyectos/assets.
+   * **Completados:** items en estado `entregado` o `calificado`.
+   * **Calificados:** items en estado `calificado`.
+   * **Formula principal:**
+     * `porcentaje_completado = (completados / total) * 100`
+
+4. **Como es un buen output?**
+   * **Formato:** Resumen Markdown con metricas clave y tabla corta de conteos.
+   * **Metricas minimas:**
+     * `porcentaje completado`
+     * `entregados / total`
+     * `calificados / total`
+     * `pendientes / total`
+   * **Destino:** Respuesta directa en la sesion.
+   * **Verificacion:**
+     * Endpoint de identidad responde `200`.
+     * Endpoint de assets/proyectos responde `200`.
+     * Los conteos cuadran con el total.
+
+5. **Reglas de seguridad para esta skill**
+   * Nunca imprimir ni persistir el token en texto plano.
+   * No guardar token en `.env`, markdown o scripts del repo.
+   * Cargar token con prompt silencioso (`read -s`) y limpiar con `unset` al finalizar.
+
+---
+
+## Skill 5: Resumen Diario de GitHub (`github-daily-briefing`)
 
 1. **Que hace esta skill?**
    Lee los issues abiertos y commits recientes de los repositorios de trabajo del usuario (conforme a su stack en `USER.md`) y redacta un briefing tecnico resumido.

@@ -104,3 +104,27 @@
 
 * **Artefacto creado:**
   * `student-pending-work/SKILL.md`
+
+### Skill 4 — Obtener resumen de progreso
+
+* **Solicitud en lenguaje natural:**
+  > "Vamos con la Skill 4: Obtener resumen de progreso."
+
+* **Skill creada con ayuda de OpenClaw:**
+  * Definicion de una skill para calcular avance general del curso con base en proyectos/assets del estudiante.
+  * Metricas principales definidas:
+    * `porcentaje completado`
+    * `pendientes / total`
+    * `entregados / total`
+    * `calificados / total`
+  * Formula central:
+    * `completados = entregados + calificados`
+    * `porcentaje_completado = (completados / total) * 100`
+
+* **Controles de seguridad incluidos:**
+  * Token solo en memoria de sesion con `read -s`.
+  * Sin almacenamiento del token en archivos o logs.
+  * Limpieza final de credencial con `unset STUDENT_TOKEN`.
+
+* **Artefacto creado:**
+  * `student-progress-summary/SKILL.md`
