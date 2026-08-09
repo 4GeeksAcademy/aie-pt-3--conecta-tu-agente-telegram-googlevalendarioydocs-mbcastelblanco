@@ -128,3 +128,48 @@
 
 * **Artefacto creado:**
   * `student-progress-summary/SKILL.md`
+
+### Skill 5 — Obtener mentorias o eventos proximos
+
+* **Solicitud en lenguaje natural:**
+  > "Creemos la Skill 5: Obtener mentorias o eventos proximos."
+
+* **Skill creada con ayuda de OpenClaw:**
+  * Definicion de una skill para consultar agenda futura del estudiante (clases en vivo, workshops, mentorias).
+  * Endpoint principal identificado para agenda autenticada:
+    * `GET /v1/events`
+  * Endpoint alterno definido para compatibilidad:
+    * `GET /v1/events/me`
+  * Criterio de salida:
+    * Mostrar solo eventos con fecha de inicio futura.
+    * Excluir eventos cancelados.
+    * Ordenar por fecha de inicio ascendente.
+
+* **Controles de seguridad incluidos:**
+  * Token unicamente en memoria de sesion con `read -s`.
+  * Prohibido persistir token en archivos del repositorio.
+  * Limpieza final con `unset STUDENT_TOKEN`.
+
+* **Artefacto creado:**
+  * `student-upcoming-events/SKILL.md`
+
+### Skill 6 — Consultar perfil del estudiante o resumen de asistencia
+
+* **Solicitud en lenguaje natural:**
+  > "Creemos la Skill 6: consultar el perfil del estudiante o el resumen de asistencia"
+
+* **Skill creada con ayuda de OpenClaw:**
+  * Modo `perfil`:
+    * Consulta identidad del estudiante con `GET /v1/auth/user/me`.
+    * Devuelve campos clave de cuenta.
+  * Modo `asistencia`:
+    * Usa endpoint dedicado si existe en el tenant.
+    * Si no existe, calcula un resumen de asistencia por fallback desde `GET /v1/events/me` usando estados de evento.
+
+* **Controles de seguridad incluidos:**
+  * Token solo en memoria de sesion (`read -s`).
+  * Sin persistencia del token en archivos o logs.
+  * Limpieza final de credencial con `unset STUDENT_TOKEN`.
+
+* **Artefacto creado:**
+  * `student-profile-attendance/SKILL.md`

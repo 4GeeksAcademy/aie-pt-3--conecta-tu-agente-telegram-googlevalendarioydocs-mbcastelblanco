@@ -112,7 +112,90 @@ Este documento define la arquitectura y el diseno tecnico de las habilidades per
 
 ---
 
-## Skill 5: Resumen Diario de GitHub (`github-daily-briefing`)
+## Skill 5: Mentorias o Eventos Proximos (`student-upcoming-events`)
+
+1. **Que hace esta skill?**
+   Consulta las proximas clases en vivo, workshops o sesiones de mentoria del estudiante en 4Geeks y devuelve una agenda accionable con fecha, hora y tipo de evento.
+
+2. **Que input necesita el agente?**
+   * **Input del usuario:** Comando como "que mentorias tengo" o "muestrame mis proximos eventos".
+   * **Contexto del agente (Archivos de configuracion):**
+     * `TOOLS.md` para mantener consistencia con integraciones externas.
+     * Token de estudiante solo en memoria de sesion.
+     * Zona horaria preferida del usuario (si existe en contexto); si no, usar UTC indicando conversion pendiente.
+
+3. **Fuente de datos recomendada**
+   * Endpoint principal: `GET /v1/events`.
+   * Endpoint alterno: `GET /v1/events/me` (si el principal cambia o se filtra por usuario).
+   * Header: `Authorization: Token <STUDENT_TOKEN>`.
+
+4. **Como es un buen output?**
+   * **Formato:** Tabla Markdown con columnas: `evento`, `tipo`, `inicio`, `fin`, `estado`, `enlace`.
+   * **Destino:** Respuesta directa en la sesion.
+   * **Verificacion:**
+     * `HTTP 200` en endpoint de identidad y eventos.
+     * Lista filtrada para mostrar solo eventos futuros.
+     * Fechas convertidas y ordenadas por inicio ascendente.
+
+5. **Reglas de filtrado para proximos**
+   * Incluir solo eventos con `start`/`starting_at` mayor o igual al momento actual.
+   * Excluir eventos cancelados (`status=cancelled` o equivalente).
+   * Ordenar por fecha de inicio ascendente.
+   * Si no hay eventos: responder "No tienes mentorias o clases proximas".
+
+6. **Reglas de seguridad para esta skill**
+   * Nunca imprimir ni persistir token en texto plano.
+   * No guardar token en `.env`, markdown o scripts del repo.
+   * Cargar token con prompt silencioso (`read -s`) y limpiar con `unset` al finalizar.
+
+---
+
+## Skill 6: Perfil del Estudiante o Resumen de Asistencia (`student-profile-attendance`)
+
+1. **Que hace esta skill?**
+   Permite dos consultas seguras sobre la cuenta de 4Geeks:
+   * `perfil`: devuelve datos del estudiante autenticado.
+   * `asistencia`: devuelve un resumen de asistencia o participacion en eventos, cuando los datos esten disponibles.
+
+2. **Que input necesita el agente?**
+   * **Input del usuario:**
+     * "muestrame mi perfil"
+     * "dame mi resumen de asistencia"
+   * **Contexto del agente (Archivos de configuracion):**
+     * `TOOLS.md` para respetar integraciones externas activas.
+     * Token de estudiante solo en memoria de sesion.
+
+3. **Fuente de datos recomendada**
+   * Perfil: `GET /v1/auth/user/me`.
+   * Asistencia (si existe endpoint dedicado en el tenant): usar endpoint de asistencia configurado.
+   * Asistencia fallback: estimar con `GET /v1/events/me` usando estados de eventos.
+   * Header: `Authorization: Token <STUDENT_TOKEN>`.
+
+4. **Como es un buen output?**
+   * **Perfil:** bloque Markdown con `nombre`, `email`, `id`, `timezone` y `rol` si existe.
+   * **Asistencia:** resumen con conteos y porcentaje:
+     * `eventos totales considerados`
+     * `asistidos/completados`
+     * `ausentes/no-show` (si existe)
+     * `porcentaje de asistencia`
+   * **Verificacion:**
+     * Perfil responde `HTTP 200`.
+     * Asistencia usa fuente disponible y explicita si fue endpoint directo o calculo fallback.
+
+5. **Reglas para calcular asistencia (fallback con eventos)**
+   * Contar como asistencia positiva estados: `attended`, `done`, `completed`.
+   * Contar como ausencia estados: `absent`, `missed`, `no_show`.
+   * Excluir `cancelled`.
+   * Si no hay estados utiles, devolver "No hay datos suficientes para calcular asistencia".
+
+6. **Reglas de seguridad para esta skill**
+   * Nunca imprimir ni persistir token en texto plano.
+   * No guardar token en `.env`, markdown o scripts del repo.
+   * Cargar token con prompt silencioso (`read -s`) y limpiar con `unset` al finalizar.
+
+---
+
+## Skill 7: Resumen Diario de GitHub (`github-daily-briefing`)
 
 1. **Que hace esta skill?**
    Lee los issues abiertos y commits recientes de los repositorios de trabajo del usuario (conforme a su stack en `USER.md`) y redacta un briefing tecnico resumido.
