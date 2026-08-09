@@ -1,35 +1,61 @@
 # SKILLS DESIGN: Asistente Personal OpenClaw
 
-Este documento define la arquitectura y el diseño técnico de las dos habilidades personalizadas implementadas para el agente de OpenClaw, asegurando que utilicen el contexto de los archivos de configuración y las herramientas integradas.
+Este documento define la arquitectura y el diseno tecnico de las habilidades personalizadas implementadas para el agente de OpenClaw, asegurando que utilicen el contexto de los archivos de configuracion y las herramientas integradas.
 
 ---
 
 ## Skill 1: Diario de Aprendizaje Diario (`daily-learning-journal`)
 
-1. **¿Qué hace esta skill?**
-   Recopila los puntos clave de aprendizaje técnico del día proporcionados en lenguaje natural por el usuario, los formatea con una estructura profesional y añade una nueva entrada formal a un documento en Google Docs utilizado como diario personal de conocimiento.
+1. **Que hace esta skill?**
+   Recopila los puntos clave de aprendizaje tecnico del dia proporcionados en lenguaje natural por el usuario, los formatea con una estructura profesional y anade una nueva entrada formal a un documento en Google Docs utilizado como diario personal de conocimiento.
 
-2. **¿Qué input necesita el agente?**
-   * **Input del usuario:** Un resumen en bruto de los conceptos o retos técnicos aprendidos durante la jornada.
-   * **Contexto del agente (Archivos de configuración):** Utiliza los datos del archivo `USER.md` para contextualizar el rol de ingeniería de IA y el perfil profesional, y `TOOLS.md` para identificar el documento y la convención de formato.
+2. **Que input necesita el agente?**
+   * **Input del usuario:** Un resumen en bruto de los conceptos o retos tecnicos aprendidos durante la jornada.
+   * **Contexto del agente (Archivos de configuracion):** Utiliza los datos del archivo `USER.md` para contextualizar el rol de ingenieria de IA y el perfil profesional, y `TOOLS.md` para identificar el documento y la convencion de formato.
 
-3. **¿Cómo es un buen output?**
-   * **Formato:** Un bloque de texto estructurado en Markdown con título fechado, resumen técnico, retos superados y siguientes pasos.
-   * **Destino:** Inserción automática al final del documento de Google Docs especificado en el entorno.
-   * **Verificación:** Se confirma el éxito cuando el documento muestra la nueva entrada añadida correctamente con el tono y estilo definidos en `SOUL.md`.
+3. **Como es un buen output?**
+   * **Formato:** Un bloque de texto estructurado en Markdown con titulo fechado, resumen tecnico, retos superados y siguientes pasos.
+   * **Destino:** Insercion automatica al final del documento de Google Docs especificado en el entorno.
+   * **Verificacion:** Se confirma el exito cuando el documento muestra la nueva entrada anadida correctamente con el tono y estilo definidos en `SOUL.md`.
 
 ---
 
-## Skill 2: Resumen Diario de GitHub (`github-daily-briefing`)
+## Skill 2: Proyectos Asignados 4Geeks (`student-project-status`)
 
-1. **¿Qué hace esta skill?**
-   Lee los issues abiertos y commits recientes de los repositorios de trabajo del usuario (conforme a su stack en `USER.md`) y redacta un briefing técnico resumido.
+1. **Que hace esta skill?**
+   Consulta la API de BreatheCode/4Geeks para recuperar los proyectos o asignaciones del estudiante autenticado y devuelve una lista resumida con su estado normalizado: `pendiente`, `entregado` o `calificado`.
 
-2. **¿Qué input necesita el agente?**
-   * **Input del usuario:** Comando de activación en lenguaje natural para solicitar el estado de los repositorios de código.
-   * **Contexto del agente (Archivos de configuración):** Utiliza los datos del archivo `USER.md` para enfocarlo al stack de desarrollo (React, Next.js, Python) y `TOOLS.md` para conocer los canales de salida configurados[cite: 1].
+2. **Que input necesita el agente?**
+   * **Input del usuario:** Comando como "muestrame mis proyectos".
+   * **Contexto del agente (Archivos de configuracion):**
+     * `TOOLS.md` para respetar que todas las acciones externas pasan por las integraciones definidas.
+     * Token de estudiante en memoria de sesion (no en archivos), inyectado en runtime.
 
-3. **¿Cómo es un buen output?**
-   * **Formato:** Un mensaje en formato Markdown estructurado con viñetas técnicas destacando la actividad de código más relevante.
-   * **Destino:** Canal de Telegram configurado o salida directa en la sesión de trabajo[cite: 1].
-   * **Verificación:** Se verifica que el briefing recopila correctamente los últimos commits y estados del repositorio de forma clara, concisa y alineada con la personalidad técnica del agente.
+3. **Como es un buen output?**
+   * **Formato:** Tabla Markdown con columnas: `proyecto`, `estado`, `detalle`.
+   * **Destino:** Respuesta directa en la sesion (o canal conectado).
+   * **Verificacion:** Se confirma exito si:
+     * Endpoint de autenticacion responde `200`.
+     * Endpoint de activos o proyectos responde JSON.
+     * Cada item queda mapeado a uno de los estados: `pendiente`, `entregado`, `calificado`.
+
+4. **Reglas de seguridad para esta skill**
+   * Nunca imprimir ni persistir el token en texto plano.
+   * No guardar token en `.env`, `SKILL_LOG.md`, ni cualquier archivo del repo.
+   * Leer token con prompt silencioso (`read -s`) y limpiar variable al finalizar (`unset`).
+
+---
+
+## Skill 3: Resumen Diario de GitHub (`github-daily-briefing`)
+
+1. **Que hace esta skill?**
+   Lee los issues abiertos y commits recientes de los repositorios de trabajo del usuario (conforme a su stack en `USER.md`) y redacta un briefing tecnico resumido.
+
+2. **Que input necesita el agente?**
+   * **Input del usuario:** Comando de activacion en lenguaje natural para solicitar el estado de los repositorios de codigo.
+   * **Contexto del agente (Archivos de configuracion):** Utiliza los datos del archivo `USER.md` para enfocarlo al stack de desarrollo (React, Next.js, Python) y `TOOLS.md` para conocer los canales de salida configurados.
+
+3. **Como es un buen output?**
+   * **Formato:** Un mensaje en formato Markdown estructurado con vietas tecnicas destacando la actividad de codigo mas relevante.
+   * **Destino:** Canal de Telegram configurado o salida directa en la sesion de trabajo.
+   * **Verificacion:** Se verifica que el briefing recopila correctamente los ultimos commits y estados del repositorio de forma clara, concisa y alineada con la personalidad tecnica del agente.
