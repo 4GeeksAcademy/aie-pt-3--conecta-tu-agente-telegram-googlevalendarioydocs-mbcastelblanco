@@ -46,7 +46,35 @@ Este documento define la arquitectura y el diseno tecnico de las habilidades per
 
 ---
 
-## Skill 3: Resumen Diario de GitHub (`github-daily-briefing`)
+## Skill 3: Obtener Trabajo Pendiente (`student-pending-work`)
+
+1. **Que hace esta skill?**
+   Detecta especificamente que trabajo le falta completar al estudiante en 4Geeks, tomando los assets/proyectos autenticados y filtrando solo los que siguen pendientes.
+
+2. **Que input necesita el agente?**
+   * **Input del usuario:** Comando como "que me falta completar" o "dime mi trabajo pendiente".
+   * **Contexto del agente (Archivos de configuracion):**
+     * `TOOLS.md` para respetar integraciones externas activas.
+     * Token de estudiante en memoria de sesion (no persistido en archivos).
+
+3. **Como es un buen output?**
+   * **Formato:** Lista priorizada o tabla Markdown con columnas: `proyecto`, `estado`, `siguiente accion`.
+   * **Destino:** Respuesta directa en la sesion.
+   * **Verificacion:**
+     * El endpoint de identidad responde `200`.
+     * El endpoint de assets/proyectos devuelve datos.
+     * El filtro excluye `entregado` y `calificado`.
+     * El resultado final solo contiene `pendiente`.
+
+4. **Reglas de decision para "pendiente"**
+   * Marcar como `pendiente` cuando no exista evidencia de entrega ni calificacion final.
+   * Excluir items `entregado` (entrega detectada sin nota final).
+   * Excluir items `calificado` (nota/revision final detectada).
+   * Si no hay ningun item pendiente, responder explicitamente: "No tienes trabajo pendiente".
+
+---
+
+## Skill 4: Resumen Diario de GitHub (`github-daily-briefing`)
 
 1. **Que hace esta skill?**
    Lee los issues abiertos y commits recientes de los repositorios de trabajo del usuario (conforme a su stack en `USER.md`) y redacta un briefing tecnico resumido.

@@ -80,3 +80,27 @@
 
 * **Prueba que demuestra que funciona:**
   * (Apunta aquí brevemente el resultado de la ejecución en vivo o la tabla de proyectos que te devuelva el agente).
+
+### Skill 3 — Obtener trabajo pendiente
+
+* **Solicitud en lenguaje natural:**
+  > "Continuemos con la Skill 3: Obtener trabajo pendiente."
+
+* **Skill creada con ayuda de OpenClaw:**
+  * Definicion de una skill dedicada a responder solo lo que falta completar, reutilizando la fuente autenticada de assets/proyectos.
+  * Criterio de filtrado:
+    * Excluir `calificado`.
+    * Excluir `entregado`.
+    * Incluir solo `pendiente`.
+  * Priorizacion de salida para accion inmediata:
+    * Vencidos primero.
+    * Luego proximos a vencer.
+    * Luego sin fecha limite.
+
+* **Controles de seguridad incluidos:**
+  * Token solo en memoria de sesion con `read -s`.
+  * Sin persistencia del token en `.env` ni archivos markdown.
+  * Limpieza final con `unset STUDENT_TOKEN`.
+
+* **Artefacto creado:**
+  * `student-pending-work/SKILL.md`
